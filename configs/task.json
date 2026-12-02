@@ -1,0 +1,63 @@
+{
+  "scene_version": "independent-starts-and-targets-v3",
+  "description": "Place the red, blue and yellow cubes on their matching target patches at independently randomized positions, then return the arm home.",
+  "objects": [
+    {
+      "name": "red",
+      "rgba": "0.9 0.12 0.1 1"
+    },
+    {
+      "name": "blue",
+      "rgba": "0.1 0.3 0.9 1"
+    },
+    {
+      "name": "yellow",
+      "rgba": "0.95 0.7 0.05 1"
+    }
+  ],
+  "cube_half_size": 0.006,
+  "cube_mass": 0.01,
+  "target_half_size": 0.02,
+  "starts": {
+    "x": [
+      0.19,
+      0.33
+    ],
+    "y": [
+      -0.15,
+      -0.05
+    ],
+    "min_distance": 0.04
+  },
+  "targets": {
+    "x": [
+      0.19,
+      0.33
+    ],
+    "y": [
+      0.045,
+      0.18
+    ],
+    "min_distance": 0.06
+  },
+  "home": [
+    0.0,
+    0.0,
+    1.57,
+    0.0,
+    1.57,
+    0.0
+  ],
+  "motion": {
+    "grasp_z": 0.003,
+    "place_z": 0.003,
+    "lift_z": 0.14,
+    "return_clearance_z": 0.22
+  },
+  "success": {
+    "xy_tolerance": 0.014,
+    "z_tolerance": 0.003,
+    "lifted_z": 0.07,
+    "home_tolerance": 0.02
+  }
+}

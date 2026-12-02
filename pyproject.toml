@@ -1,0 +1,16 @@
+[project]
+name = "lite6-act-robotics"
+version = "0.1.0"
+description = "MuJoCo Lite6 manipulation: scripted demonstrations, LeRobot datasets and local ACT evaluation"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "lerobot[training,viz]==0.6.1",
+    "mujoco==3.14.0",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "torchcodec==0.11.1",
+]
+
+[tool.uv]
+package = false

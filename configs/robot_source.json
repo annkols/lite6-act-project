@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/google-deepmind/mujoco_menagerie.git",
+  "revision": "79a68d43c43bf2a2b281495be4c0fe7759506db2",
+  "model_directory": "ufactory_lite6",
+  "model_file": "lite6_gripper_narrow.xml"
+}
