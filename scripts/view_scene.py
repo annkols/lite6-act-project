@@ -1,4 +1,4 @@
-"""Build and view Lite6 with three cubes and three target markers."""
+"""Build and view Lite6 with cubes and matching target markers from task.json."""
 import argparse
 import random
 from pathlib import Path
@@ -25,7 +25,9 @@ def build_scene(seed=0):
     for keyframes in robot.getroot().findall("keyframe"):
         robot.getroot().remove(keyframes)
     robot.write(SCENES / "robot.xml", encoding="utf-8")
-    scene = '''<mujoco model="Lite6 - three cubes">
+    colors = [(obj["name"], obj["rgba"]) for obj in SETTINGS["objects"]]
+    n_objects = len(colors)
+    scene = f'''<mujoco model="Lite6 - {n_objects} cube(s)">
   <include file="robot.xml"/>
   <option timestep="0.002"/>
   <visual>
@@ -45,7 +47,6 @@ def build_scene(seed=0):
     tree = ET.fromstring(scene)
     world = tree.find("worldbody")
     rng = random.Random(seed)
-    colors = [(obj["name"], obj["rgba"]) for obj in SETTINGS["objects"]]
     half = SETTINGS["cube_half_size"]
     start_cfg, target_cfg = SETTINGS["starts"], SETTINGS["targets"]
     # All colors sample the same area; keep enough room for an open gripper.
@@ -76,7 +77,7 @@ def build_scene(seed=0):
         ET.SubElement(body, "geom", name=f"cube_{name}", type="box", size=f"{half} {half} {half}", mass=str(SETTINGS["cube_mass"]), rgba=color, friction="1 0.01 0.001")
         # Purely visual patches: they do not affect cube contact with the floor.
         ET.SubElement(world, "geom", name=f"target_{name}", type="box", pos=f"{targets[i][0]} {targets[i][1]} 0.0005", size=f"{SETTINGS['target_half_size']} {SETTINGS['target_half_size']} 0.0005", rgba=color, contype="0", conaffinity="0")
-    path = SCENES / "three_cubes.xml"
+    path = SCENES / "scene.xml"
     ET.ElementTree(tree).write(path, encoding="utf-8", xml_declaration=True)
     return path
 
@@ -95,7 +96,8 @@ def main():
     data.qpos[model.joint("gripper_right_finger").qposadr[0]] = 0.008
     data.ctrl[model.actuator("gripper").id] = -5
     mujoco.mj_forward(model, data)
-    print(f"Loaded: {model.nu} actuators (6 arm + gripper), three cubes and three target markers.", flush=True)
+    n = len(SETTINGS["objects"])
+    print(f"Loaded: {model.nu} actuators (6 arm + gripper), {n} cube(s) and {n} target marker(s).", flush=True)
     with mujoco.viewer.launch_passive(model, data, show_left_ui=False, show_right_ui=False) as viewer:
         viewer.cam.lookat[:] = [0.15, 0, 0.30]
         viewer.cam.distance = 1.45

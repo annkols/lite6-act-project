@@ -98,7 +98,7 @@ def main():
                 dataset.clear_episode_buffer()
     if args.push and dataset.num_episodes:
         print("Uploading private dataset to Hugging Face...", flush=True)
-        dataset.push_to_hub(private=True, tags=["mujoco", "lite6", "three-cubes", "scripted-demonstrations"])
+        dataset.push_to_hub(private=True, tags=["mujoco", "lite6", "scripted-demonstrations"])
         print(f"https://huggingface.co/datasets/{args.repo_id}", flush=True)
     if dataset.num_episodes < args.episodes:
         raise SystemExit(f"Saved only {dataset.num_episodes}/{args.episodes}. Inspect failed attempts before continuing.")

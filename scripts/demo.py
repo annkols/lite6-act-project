@@ -1,4 +1,4 @@
-"""Scripted three-cube demonstrator. No learning or dataset recording yet."""
+"""Scripted pick-and-place demonstrator driven by configs/task.json."""
 import argparse
 import time
 from contextlib import nullcontext
