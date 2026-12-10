@@ -12,8 +12,8 @@ from task_settings import SETTINGS
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = SETTINGS["description"]
-CAMERAS = ("front", "top")
-SIZE = 256
+CAMERAS = ("front", "side")
+SIZE = 384
 
 
 def main():
@@ -40,7 +40,9 @@ def main():
         "action": {"dtype": "float32", "shape": (7,), "names": names + ["gripper.force"]},
         **{f"observation.images.{camera}": {"dtype": "video", "shape": (SIZE, SIZE, 3), "names": ["height", "width", "channels"]} for camera in CAMERAS},
     }
-    options = dict(repo_id=args.repo_id, root=root, video_backend="pyav", rgb_encoder=RGBEncoderConfig(vcodec="h264", preset="fast"), streaming_encoding=True)
+    # streaming_encoding=False avoids a LeRobot race where save_episode() can
+    # FileNotFoundError on *_streaming.mp4 after a successful demo (seen with 2 cams).
+    options = dict(repo_id=args.repo_id, root=root, video_backend="pyav", rgb_encoder=RGBEncoderConfig(vcodec="h264", preset="fast"), streaming_encoding=False)
     if args.resume:
         manifest_file = root / "collection.json"
         if not manifest_file.exists() or json.loads(manifest_file.read_text()).get("scene_version") != SCENE_VERSION:

@@ -27,6 +27,10 @@ def build_scene(seed=0):
     robot.write(SCENES / "robot.xml", encoding="utf-8")
     colors = [(obj["name"], obj["rgba"]) for obj in SETTINGS["objects"]]
     n_objects = len(colors)
+    # Cameras frame the start+target workspace tightly. The 12 mm cube cannot be
+    # enlarged (narrow gripper), so distance and FOV are the only levers for pixel
+    # size. The old elevated "top" view is replaced by a side view from +x: the arm
+    # no longer sits between the lens and the cube during grasp/place.
     scene = f'''<mujoco model="Lite6 - {n_objects} cube(s)">
   <include file="robot.xml"/>
   <option timestep="0.002"/>
@@ -40,8 +44,8 @@ def build_scene(seed=0):
   <worldbody>
     <light pos="0.3 -0.3 1.5" dir="0 0 -1" directional="true" diffuse="0.5 0.5 0.5"/>
     <geom name="floor" type="plane" size="1 1 0.05" rgba="0.65 0.68 0.72 1"/>
-    <camera name="front" pos="0.60 -0.40 0.35" xyaxes="0.7863 0.6178 0 -0.3245 0.4130 0.8510" fovy="40"/>
-    <camera name="top" pos="0.55 0.45 0.65" xyaxes="-0.838 0.546 0 -0.423 -0.649 0.631" fovy="40"/>
+    <camera name="front" pos="0.26 -0.42 0.28" xyaxes="1 0 0 0 0.5130 0.8584" fovy="30"/>
+    <camera name="side" pos="0.68 0.015 0.26" xyaxes="0 1 0 -0.4961 0 0.8682" fovy="36"/>
   </worldbody>
 </mujoco>'''
     tree = ET.fromstring(scene)

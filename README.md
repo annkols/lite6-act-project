@@ -5,8 +5,9 @@ Symulowane ramię UFactory Lite6 przenosi kolorowe klocki na odpowiadające im p
 ## Aktualny stan
 
 - Demonstrator oparty na kinematyce odwrotnej wykonuje pełne zadanie; pierwotną wersję sprawdzono na 20 ustawieniach.
-- Zebrano 200 udanych demonstracji, łącznie 494 000 klatek przy 50 Hz, z dwóch kamer RGB 256 x 256.
-- ACT z LeRobot 0.6.1 wytrenowano z następującymi ustawieniami: 30 000 aktualizacji, batch 16, 10% epizodów odłożono do walidacji. Końcowy błąd walidacyjny: 0.0752.
+- Zebrano 200 udanych demonstracji, łącznie 494 000 klatek przy 50 Hz, z dwóch kamer RGB 256 x 256 (układ kamer v1: `front` + odległy `top`).
+- ACT z LeRobot 0.6.1 wytrenowano z następującymi ustawieniami: 30 000 aktualizacji, batch 16, 10% epizodów odłożono do walidacji. Końcowy błąd walidacyjny: 0.0752. Przy ~494k klatkach i batch 16 to tylko ~1 epoka; LeRobot zaleca 5–10 epok (wzór poniżej).
+- Od `scene_version` `single-cube-v2-cams`: kamery `front` + `side` (bez `top`), bliżej obszaru roboczego, FOV ciaśniejszy, zapis 384×384. Wymaga nowego datasetu i ponownego treningu.
 - Wytrenowany model ładuje się lokalnie bez internetu, ale w dotychczasowych testach zamkniętej pętli NIE podniósł klocków i NIE wykonał zadania. Projekt wymaga dalszych prac; wynik loss nie jest skutecznością wykonania.
 - `demo.py` to zaprogramowany ekspert, a `rollout.py` to rzeczywiste sterowanie z sieci. Nie należy ich utożsamiać.
 
@@ -123,10 +124,22 @@ uv run python scripts/rollout.py --seed 1000 --headless
 
 Program ładuje zapisane wagi oraz preprocessory i wymusza pracę offline. Nie pobiera ponownie wag ImageNet. Lokalnie korzysta z CPU. Wyniki zapisuje w `outputs/eval` i nie zastępuje niepowodzenia ruchem zaprogramowanego eksperta. Wagi wytrenowane z domyślną sceną należy oceniać z tą samą wersją sceny i kamer.
 
-Obserwacja: dwa obrazy i 7 liczb stanu. Akcja: 6 zadanych pozycji przegubów i sygnał siłowy chwytaka. Jednostki stanu ramienia to radiany, otwarcie chwytaka jest w zakresie 0..1. ACT przewiduje 100 akcji (2 s przy 50 Hz), a `--action-steps` steruje częstotliwością ponownej obserwacji.
+Obserwacja: dwa obrazy (`front`, `side`) i 7 liczb stanu. Akcja: 6 zadanych pozycji przegubów i sygnał siłowy chwytaka. Jednostki stanu ramienia to radiany, otwarcie chwytaka jest w zakresie 0..1. ACT przewiduje 100 akcji (2 s przy 50 Hz), a `--action-steps` steruje częstotliwością ponownej obserwacji.
+
+Kamery są zdefiniowane w `scripts/view_scene.py`. Klocek ma bok 12 mm (nie da się go powiększyć bez zmiany chwytaka), więc zbliżenie kamer i ciaśniejszy FOV są głównym sposobem na więcej pikseli obiektu. Widok `side` patrzy z +x na stół; zastąpił stary `top`, który w krytycznych momentach zasłaniało ramię.
 
 ## Trening ACT
 
 Skrypt `scripts/train.py` uruchamia trening w bieżącym środowisku Python. Nie instaluje dodatkowego środowiska i domyślnie nie wysyła modelu do zewnętrznych usług. Obsługuje CPU lub CUDA, jeśli zainstalowana wersja PyTorch i sterownik udostępniają GPU.
 
-Ustawienia domyślne są w `configs/training.json`: ACT z ResNet-18, batch 16, learning rate 1e-5, AdamW, 30 000 kroków, checkpoint co 5000 kroków i 10% epizodów odłożonych do walidacji. 30 000 kroków to około 1.08 epoki obecnego zbioru, nie 30 000 epok.
+Ustawienia domyślne są w `configs/training.json`: ACT z ResNet-18, batch 16, learning rate 1e-5, AdamW, 155 000 kroków (~5 epok przy ~494k klatkach), checkpoint co 15 000 kroków i 10% epizodów odłożonych do walidacji.
+
+LeRobot (dokumentacja [Compute & Hardware Guide](https://huggingface.co/docs/lerobot/hardware_guide) oraz [AGENT_GUIDE](https://github.com/huggingface/lerobot/blob/main/AGENT_GUIDE.md)) zaleca myśleć epokami, nie surowymi krokami. Typowo **5–10 epok** nad datasetem. Przeliczenie na `--steps`:
+
+```text
+total_frames    = suma klatek we wszystkich epizodach
+steps_per_epoch = ceil(total_frames / (num_gpus × batch_size))
+total_steps     = epochs × steps_per_epoch
+```
+
+Przykład dla 200 epizodów × ~2470 klatek ≈ 494 000 klatek, batch 16, 1 GPU: jedna epoka ≈ 30 875 kroków; 5 epok ≈ 154 375; 10 epok ≈ 308 750.

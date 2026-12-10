@@ -63,7 +63,7 @@ def main():
     steps_per_tick = 10
     dt = steps_per_tick*model.opt.timestep
     total_ticks = round(args.seconds/dt)
-    cameras = {'front': 'observation.images.front', 'top': 'observation.images.top'}
+    cameras = {'front': 'observation.images.front', 'side': 'observation.images.side'}
     width = policy.config.input_features['observation.images.front'].shape[2]
     height = policy.config.input_features['observation.images.front'].shape[1]
     renderer = mujoco.Renderer(model,height=height,width=width)

@@ -1,5 +1,5 @@
 {
-  "scene_version": "single-cube-v1",
+  "scene_version": "single-cube-v2-cams",
   "description": "Place the red cube on the matching red target patch.",
   "objects": [
     {
