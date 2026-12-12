@@ -7,7 +7,8 @@ Symulowane ramię UFactory Lite6 przenosi kolorowe klocki na odpowiadające im p
 - Demonstrator oparty na kinematyce odwrotnej wykonuje pełne zadanie; pierwotną wersję sprawdzono na 20 ustawieniach.
 - Zebrano 200 udanych demonstracji, łącznie 494 000 klatek przy 50 Hz, z dwóch kamer RGB 256 x 256 (układ kamer v1: `front` + odległy `top`).
 - ACT z LeRobot 0.6.1 wytrenowano z następującymi ustawieniami: 30 000 aktualizacji, batch 16, 10% epizodów odłożono do walidacji. Końcowy błąd walidacyjny: 0.0752. Przy ~494k klatkach i batch 16 to tylko ~1 epoka; LeRobot zaleca 5–10 epok (wzór poniżej).
-- Od `scene_version` `single-cube-v2-cams`: kamery `front` + `side` (bez `top`), bliżej obszaru roboczego, FOV ciaśniejszy, zapis 384×384. Wymaga nowego datasetu i ponownego treningu.
+- Od `scene_version` `single-cube-v2-cams`: kamery `front` + `side` (bez `top`), bliżej obszaru roboczego, FOV ciaśniejszy, zapis 384×384.
+- Aktualnie `scene_version` `two-cube-v1-cams`: dwa klocki (czerwony, niebieski) na dopasowane pola. Wymaga nowego datasetu i ponownego treningu (nie mieszaj ze starymi nagraniami 1-cube).
 - Wytrenowany model ładuje się lokalnie bez internetu, ale w dotychczasowych testach zamkniętej pętli NIE podniósł klocków i NIE wykonał zadania. Projekt wymaga dalszych prac; wynik loss nie jest skutecznością wykonania.
 - `demo.py` to zaprogramowany ekspert, a `rollout.py` to rzeczywiste sterowanie z sieci. Nie należy ich utożsamiać.
 

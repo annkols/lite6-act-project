@@ -1,10 +1,14 @@
 {
-  "scene_version": "single-cube-v2-cams",
-  "description": "Place the red cube on the matching red target patch.",
+  "scene_version": "two-cube-v1-cams",
+  "description": "Place the red and blue cubes on their matching colored target patches.",
   "objects": [
     {
       "name": "red",
       "rgba": "0.9 0.12 0.1 1"
+    },
+    {
+      "name": "blue",
+      "rgba": "0.15 0.35 0.95 1"
     }
   ],
   "cube_half_size": 0.006,
