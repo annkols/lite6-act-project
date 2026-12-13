@@ -1,5 +1,6 @@
 """Build and view Lite6 with cubes and matching target markers from task.json."""
 import argparse
+import math
 import random
 from pathlib import Path
 import time
@@ -13,6 +14,62 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENES = ROOT / "scenes"
 SOURCE = ROOT / "assets/menagerie/ufactory_lite6/lite6_gripper_narrow.xml"
 SCENE_VERSION = SETTINGS["scene_version"]
+
+# Keep in sync with the <camera> tags written in build_scene().
+CAMERAS = (
+    {"name": "front", "pos": (0.26, -0.42, 0.28), "xyaxes": (1.0, 0.0, 0.0, 0.0, 0.5130, 0.8584), "fovy": 30.0},
+    {"name": "side", "pos": (0.68, 0.015, 0.26), "xyaxes": (0.0, 1.0, 0.0, -0.4961, 0.0, 0.8682), "fovy": 36.0},
+)
+# Require objects inside this fraction of the half-FOV so cubes aren't clipped at edges.
+FOV_MARGIN = 0.90
+
+
+def _camera_axes(xyaxes):
+    x = (xyaxes[0], xyaxes[1], xyaxes[2])
+    y = (xyaxes[3], xyaxes[4], xyaxes[5])
+    z = (
+        x[1] * y[2] - x[2] * y[1],
+        x[2] * y[0] - x[0] * y[2],
+        x[0] * y[1] - x[1] * y[0],
+    )
+    return x, y, z
+
+
+def point_in_all_cameras(xyz, margin=FOV_MARGIN):
+    """True if world point projects inside every fixed camera FOV (with margin)."""
+    px, py, pz = xyz
+    for cam in CAMERAS:
+        cx, cy, cz = cam["pos"]
+        x_axis, y_axis, z_axis = _camera_axes(cam["xyaxes"])
+        vx, vy, vz = px - cx, py - cy, pz - cz
+        # Camera looks along -z; reject points behind the lens.
+        z_cam = vx * z_axis[0] + vy * z_axis[1] + vz * z_axis[2]
+        if z_cam >= -1e-6:
+            return False
+        x_cam = vx * x_axis[0] + vy * x_axis[1] + vz * x_axis[2]
+        y_cam = vx * y_axis[0] + vy * y_axis[1] + vz * y_axis[2]
+        lim = math.tan(math.radians(cam["fovy"]) / 2.0) * margin
+        if abs(x_cam / -z_cam) > lim or abs(y_cam / -z_cam) > lim:
+            return False
+    return True
+
+
+def _sample_points(rng, count, x_range, y_range, min_distance, z):
+    points = []
+    for _ in range(count):
+        for _attempt in range(2000):
+            candidate = (rng.uniform(*x_range), rng.uniform(*y_range))
+            if any((candidate[0] - x) ** 2 + (candidate[1] - y) ** 2 < min_distance ** 2 for x, y in points):
+                continue
+            if not point_in_all_cameras((candidate[0], candidate[1], z)):
+                continue
+            points.append(candidate)
+            break
+        else:
+            raise RuntimeError(
+                "Could not sample separated in-FOV positions; shrink ranges or relax FOV_MARGIN"
+            )
+    return points
 
 
 def build_scene(seed=0):
@@ -31,6 +88,7 @@ def build_scene(seed=0):
     # enlarged (narrow gripper), so distance and FOV are the only levers for pixel
     # size. The old elevated "top" view is replaced by a side view from +x: the arm
     # no longer sits between the lens and the cube during grasp/place.
+    front, side = CAMERAS
     scene = f'''<mujoco model="Lite6 - {n_objects} cube(s)">
   <include file="robot.xml"/>
   <option timestep="0.002"/>
@@ -44,8 +102,8 @@ def build_scene(seed=0):
   <worldbody>
     <light pos="0.3 -0.3 1.5" dir="0 0 -1" directional="true" diffuse="0.5 0.5 0.5"/>
     <geom name="floor" type="plane" size="1 1 0.05" rgba="0.65 0.68 0.72 1"/>
-    <camera name="front" pos="0.26 -0.42 0.28" xyaxes="1 0 0 0 0.5130 0.8584" fovy="30"/>
-    <camera name="side" pos="0.68 0.015 0.26" xyaxes="0 1 0 -0.4961 0 0.8682" fovy="36"/>
+    <camera name="{front['name']}" pos="{front['pos'][0]} {front['pos'][1]} {front['pos'][2]}" xyaxes="{' '.join(str(v) for v in front['xyaxes'])}" fovy="{front['fovy']}"/>
+    <camera name="{side['name']}" pos="{side['pos'][0]} {side['pos'][1]} {side['pos'][2]}" xyaxes="{' '.join(str(v) for v in side['xyaxes'])}" fovy="{side['fovy']}"/>
   </worldbody>
 </mujoco>'''
     tree = ET.fromstring(scene)
@@ -53,27 +111,11 @@ def build_scene(seed=0):
     rng = random.Random(seed)
     half = SETTINGS["cube_half_size"]
     start_cfg, target_cfg = SETTINGS["starts"], SETTINGS["targets"]
-    # All colors sample the same area; keep enough room for an open gripper.
-    starts = []
-    for _ in colors:
-        for attempt in range(1000):
-            candidate = (rng.uniform(*start_cfg["x"]), rng.uniform(*start_cfg["y"]))
-            if all((candidate[0]-x)**2 + (candidate[1]-y)**2 >= start_cfg["min_distance"]**2 for x,y in starts):
-                starts.append(candidate)
-                break
-        else:
-            raise RuntimeError("Could not sample separated cube positions")
-    # Each destination samples independently: no fixed row or color order.
-    # Separate 4-cm markers and leave room for the open gripper.
-    targets = []
-    for _ in colors:
-        for attempt in range(1000):
-            candidate = (rng.uniform(*target_cfg["x"]), rng.uniform(*target_cfg["y"]))
-            if all((candidate[0]-x)**2 + (candidate[1]-y)**2 >= target_cfg["min_distance"]**2 for x,y in targets):
-                targets.append(candidate)
-                break
-        else:
-            raise RuntimeError("Could not sample separated target positions")
+    # Sample only layouts visible to both cameras (FOV_MARGIN), with separation.
+    starts = _sample_points(rng, len(colors), start_cfg["x"], start_cfg["y"], start_cfg["min_distance"], half)
+    targets = _sample_points(
+        rng, len(colors), target_cfg["x"], target_cfg["y"], target_cfg["min_distance"], 0.0005
+    )
     for i, (name, color) in enumerate(colors):
         x, y = starts[i]
         body = ET.SubElement(world, "body", name=f"cube_{name}", pos=f"{x} {y} {half}")
