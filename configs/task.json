@@ -1,6 +1,6 @@
 {
-  "scene_version": "two-cube-v2-fov",
-  "description": "Place the red and blue cubes on their matching colored target patches.",
+  "scene_version": "two-cube-v3-fov",
+  "description": "Place the red cube, then the blue cube, on their matching colored target patches.",
   "objects": [
     {
       "name": "red",

@@ -17,8 +17,8 @@ SCENE_VERSION = SETTINGS["scene_version"]
 
 # Keep in sync with the <camera> tags written in build_scene().
 CAMERAS = (
-    {"name": "front", "pos": (0.26, -0.42, 0.28), "xyaxes": (1.0, 0.0, 0.0, 0.0, 0.5130, 0.8584), "fovy": 30.0},
-    {"name": "side", "pos": (0.68, 0.015, 0.26), "xyaxes": (0.0, 1.0, 0.0, -0.4961, 0.0, 0.8682), "fovy": 36.0},
+    {"name": "front", "pos": (0.26, -0.42, 0.28), "xyaxes": (1.0, 0.0, 0.0, 0.0, 0.5130, 0.8584), "fovy": 33.0},
+    {"name": "side", "pos": (0.68, 0.015, 0.26), "xyaxes": (0.0, 1.0, 0.0, -0.4961, 0.0, 0.8682), "fovy": 39.0},
 )
 # Require objects inside this fraction of the half-FOV so cubes aren't clipped at edges.
 FOV_MARGIN = 0.90

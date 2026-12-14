@@ -1,6 +1,5 @@
 """Scripted pick-and-place demonstrator driven by configs/task.json."""
 import argparse
-import random
 import time
 from contextlib import nullcontext
 import numpy as np
@@ -102,11 +101,9 @@ class Demonstrator:
     def run(self):
         self.hold(0.5)
         results = []
-        # Shuffle color order per episode so ACT does not memorize "always red first".
-        order = list(COLORS)
-        random.Random(self.seed).shuffle(order)
-        print(f"order={order}", flush=True)
-        for name in order:
+        # Fixed order (task.json object order: red then blue) keeps the temporal
+        # structure simple for ACT; randomizing order made the second stage harder.
+        for name in COLORS:
             cube = self.data.body(f"cube_{name}").xpos.copy()
             target = self.model.geom(f"target_{name}").pos.copy()
             print(f"{name}: approach", flush=True)
