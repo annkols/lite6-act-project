@@ -1,6 +1,6 @@
 {
-  "scene_version": "two-cube-v3-fov",
-  "description": "Place the red cube, then the blue cube, on their matching colored target patches.",
+  "scene_version": "three-cube-v1",
+  "description": "Place the red, blue, then green cubes on their matching colored target patches.",
   "objects": [
     {
       "name": "red",
@@ -9,6 +9,10 @@
     {
       "name": "blue",
       "rgba": "0.15 0.35 0.95 1"
+    },
+    {
+      "name": "green",
+      "rgba": "0.12 0.72 0.28 1"
     }
   ],
   "cube_half_size": 0.006,
@@ -23,7 +27,7 @@
       -0.115,
       -0.055
     ],
-    "min_distance": 0.04
+    "min_distance": 0.035
   },
   "targets": {
     "x": [
@@ -34,7 +38,7 @@
       0.06,
       0.135
     ],
-    "min_distance": 0.05
+    "min_distance": 0.045
   },
   "home": [
     0.0,
