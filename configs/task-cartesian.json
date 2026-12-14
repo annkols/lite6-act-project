@@ -1,0 +1,132 @@
+{
+  "scene_version": "cartesian-actions-mixed-512-v1",
+  "description": "Pick up the red cube from a random reachable workspace position, place it on the fixed green target, release it and return the arm home.",
+  "objects": [
+    {
+      "name": "red",
+      "rgba": "0.9 0.12 0.1 1",
+      "target_rgba": "0.1 0.75 0.25 1"
+    }
+  ],
+  "cube_half_size": 0.006,
+  "cube_mass": 0.01,
+  "target_half_size": 0.02,
+  "starts": {
+    "mode": "random",
+    "x": [
+      0.16,
+      0.34
+    ],
+    "y": [
+      -0.24,
+      0.24
+    ],
+    "min_distance": 0.04,
+    "radius": [
+      0.2,
+      0.36
+    ],
+    "target_clearance": 0.065
+  },
+  "targets": {
+    "mode": "fixed",
+    "positions": [
+      [
+        0.26,
+        0.12
+      ]
+    ],
+    "min_distance": 0.06
+  },
+  "home": [
+    0.0,
+    0.0,
+    1.57,
+    0.0,
+    1.57,
+    0.0
+  ],
+  "motion": {
+    "grasp_z": 0.003,
+    "place_z": 0.003,
+    "lift_z": 0.14,
+    "return_clearance_z": 0.22
+  },
+  "success": {
+    "xy_tolerance": 0.014,
+    "z_tolerance": 0.003,
+    "lifted_z": 0.07,
+    "home_tolerance": 0.02
+  },
+  "recording": {
+    "episodes": 150,
+    "fps": 50,
+    "image_size": 512,
+    "dataset_repo": "annkols/lite6-cartesian-mix-512-150",
+    "demonstration_mode": "alternating_approach_corrections",
+    "correction_min_mm": 3,
+    "correction_max_mm": 8
+  },
+  "model_repo": "annkols/act-lite6-cartesian-mix-512-chunk25",
+  "cameras": [
+    {
+      "name": "front",
+      "pos": [
+        0.55,
+        -0.4,
+        0.48
+      ],
+      "look_at": [
+        0.25,
+        0,
+        0.05
+      ],
+      "fovy": 52
+    },
+    {
+      "name": "top",
+      "pos": [
+        0.55,
+        0,
+        0.75
+      ],
+      "look_at": [
+        0.25,
+        0,
+        0.05
+      ],
+      "fovy": 43
+    },
+    {
+      "name": "close",
+      "pos": [
+        0.5,
+        0.36,
+        0.4
+      ],
+      "look_at": [
+        0.25,
+        0,
+        0.05
+      ],
+      "fovy": 62
+    }
+  ],
+  "action_representation": {
+    "type": "cartesian_xyz_force",
+    "names": [
+      "tip_x_m",
+      "tip_y_m",
+      "tip_z_m",
+      "gripper_force"
+    ],
+    "orientation": "fixed downward",
+    "units": [
+      "m",
+      "m",
+      "m",
+      "motor_force"
+    ],
+    "conversion": "FK of original commanded joint targets; no clipping in labels"
+  }
+}

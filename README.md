@@ -1,132 +1,76 @@
-# Lite6 + ACT: manipulacja trzema klockami
+# Lite6 + ACT: jeden klocek, średni obszar startowy
 
-Symulowane ramię UFactory Lite6 przenosi kolorowe klocki na odpowiadające im pola i wraca do pozycji początkowej. Pozycje początkowe oraz cele są losowane niezależnie w ograniczonych obszarach roboczych. Chwytanie wykorzystuje kontakt i tarcie MuJoCo, bez przyklejania lub teleportowania klocków.
+Aktualna gałąź: `single-cube-medium-workspace`. Czerwony klocek startuje losowo w prostokącie X=0.20..0.30 m i Y=-0.16..-0.04 m (10×12 cm). Zielony cel pozostaje w punkcie (0.26, 0.12) m. Zadanie kończy się odłożeniem klocka i powrotem ramienia do HOME.
 
-## Aktualny stan
+## Wynik ewaluacji
 
-- Demonstrator oparty na kinematyce odwrotnej wykonuje pełne zadanie; pierwotną wersję sprawdzono na 20 ustawieniach.
-- Zebrano 200 udanych demonstracji, łącznie 494 000 klatek przy 50 Hz, z dwóch kamer RGB 256 x 256.
-- ACT z LeRobot 0.6.1 wytrenowano z następującymi ustawieniami: 30 000 aktualizacji, batch 16, 10% epizodów odłożono do walidacji. Końcowy błąd walidacyjny: 0.0752.
-- Wytrenowany model ładuje się lokalnie bez internetu, ale w dotychczasowych testach zamkniętej pętli NIE podniósł klocków i NIE wykonał zadania. Projekt wymaga dalszych prac; wynik loss nie jest skutecznością wykonania.
-- `demo.py` to zaprogramowany ekspert, a `rollout.py` to rzeczywiste sterowanie z sieci. Nie należy ich utożsamiać.
+Model `act-lite6-medium-workspace` ukończył pełne zadanie w 35 z 50 prób (70%) dla seedów 2000–2049, spoza seedów zbierania danych. W 11 próbach podniósł klocek, ale nie zakończył z nim na celu; w 4 nie podniósł klocka. Limit wynosił 60 sekund symulacji na próbę. Pełny sukces wymagał podniesienia, odłożenia i powrotu do HOME. Podsumowanie dołączono w `experiments/medium-workspace-evaluation.json`.
 
-## Wymagania i instalacja
+## Aktualne ustawienia
 
-Python 3.12, Git i [uv](https://docs.astral.sh/uv/). Uruchamiaj komendy w katalogu repozytorium. Projekt ma własny `uv.lock` i nie wymaga plików nadrzędnych.
+- 150 udanych demonstracji.
+- Trzy kamery RGB 256×256, 50 FPS. Kamery front/top pochodzą ze sprawdzonego wariantu wąskiego; kadr close jest dopasowany do większego obszaru.
+- Akcja ma 7 wartości: 6 zadanych pozycji przegubów w radianach i komendę siły chwytaka.
+- ACT: chunk 100, wykonywanie 100 akcji, batch 16, podział 80/20, bazowo 80000 kroków i minimum 10 epok obliczane z rzeczywistego datasetu.
+- Dataset: `annkols/lite6-medium-workspace-150`. Nowy model po treningu: `annkols/act-lite6-medium-workspace`.
+
+## Instalacja i podgląd
+
+Python3.12, Git i uv. Wszystkie polecenia uruchamiaj w katalogu projektu.
 
 ```powershell
 uv sync --locked
 uv run python scripts/fetch_robot.py
+uv run python scripts/demo.py --seed 200
 ```
 
-Instalacja i pobranie modelu wymagają internetu. `fetch_robot.py` pobiera wyłącznie model Lite6 z konkretnego commitu Menagerie zapisanego w `configs/robot_source.json`. Działa na Windows i Linux, bez skryptów Bash. Oryginalny model, jego siatki i licencja trafiają do ignorowanego `assets/menagerie`.
+`demo.py` jest zaprogramowanym ekspertem. Ten sam seed odtwarza tę samą pozycję; kolejne seedy dają kolejne losowania. Wygenerowane sceny są wspólne: nie uruchamiaj jednocześnie kilku symulacji/nagrywań w tym samym katalogu.
 
-## Szybki start: scena i demonstrator
+## Nagrywanie nowego zbioru
+
+Najpierw kontrola parametrów, bez nagrywania:
 
 ```powershell
-uv run python scripts/view_scene.py --seed 0
-uv run python scripts/demo.py --seed 0
+uv run python scripts/record.py --dry-run
 ```
 
-Zamknij okno pierwszego programu przed uruchomieniem drugiego. Test bez okna:
+150 pełnych udanych epizodów, a po zakończeniu prywatna wysyłka:
 
 ```powershell
-uv run python scripts/demo.py --seed 0 --headless
+uv run python scripts/record.py --repo-id annkols/lite6-medium-workspace-150 --episodes 150 --push
 ```
 
-`SUCCESS=True` dotyczy demonstratora i jego warunków sukcesu, nie sieci ACT. Ten sam seed i ta sama konfiguracja odtwarzają ten sam początkowy układ. Boczne panele MuJoCo są ukryte z powodu problemów renderowania na niektórych sterownikach AMD; nie są potrzebne do sterowania skryptowego.
+Bez `--push` dane pozostają lokalnie. Wznowienie tego samego zbioru: dopisz `--resume`. Nie zmieniaj konfiguracji podczas nagrywania. Manifest `collection.json` przechowuje konfigurację, skrót, seedy i wyniki prób; nieudane próby są odrzucane. Dane trafią do `outputs/datasets/lite6-medium-workspace-150`.
 
-## Gdzie zmieniać zadanie
-
-Podstawowe ustawienia są w **`configs/task.json`**:
-
-| Pole | Znaczenie |
-| --- | --- |
-| `objects` | Nazwy i kolory klocków; liczba wpisów określa liczbę klocków |
-| `starts.x`, `starts.y` | Obszar losowania startów w metrach |
-| `targets.x`, `targets.y` | Obszar niezależnego losowania celów |
-| `min_distance` | Minimalny odstęp między środkami obiektów lub celów |
-| `cube_half_size` | Połowa długości boku klocka, nie cały bok |
-| `target_half_size` | Połowa boku pola docelowego |
-| `home` | Sześć kątów pozycji początkowej, w radianach |
-| `motion` | Wysokości chwytania, odkładania, przenoszenia i powrotu |
-| `success` | Tolerancje pozycji i wymagane podniesienie |
-| `description` | Tekst zadania w danych, bez wpływu na trajektorie |
-| `scene_version` | Identyfikator wersji zadania do kontroli wznowienia danych |
-
-Przykładowy przebieg zmiany: zmodyfikuj zakresy losowania, nadaj nową wartość `scene_version`, sprawdź kilka seedów demonstratora bez nagrywania, nagraj nowy dataset pod nową nazwą i wytrenuj nowy model.
-
-Zmiana liczby obiektów jest współdzielona przez scenę, demonstrator i ocenę. Liczba wyjść robota pozostaje 7 (6 osi + chwytak), ale model nadal wymaga nowych demonstracji. Budowanie wieży wymaga również zmiany logiki w `demo.py`, wysokości odkładania i kryteriów sukcesu; obecny konfigurator nie implementuje automatycznie nowego typu zadania.
-
-Wąski chwytak ma niewielkie rozwarcie. Obecne klocki mają bok 12 mm. Zwiększenie rozmiaru bez zmiany modelu chwytaka może uniemożliwić chwyt. Dowolny nowy zakres położeń trzeba sprawdzić pod kątem zasięgu IK, kolizji i widoczności kamer.
-
-Pozostały kod:
-
-- `scripts/view_scene.py`: budowa MJCF, kamery i fizyka.
-- `scripts/demo.py`: IK, trajektorie i sprawdzanie sukcesu.
-- `scripts/record.py`: zapis obserwacji i akcji do LeRobot.
-- `scripts/rollout.py`: wyłącznie wyuczone akcje ACT, bez IK lub pozycji klocków na wejściu polityki; współrzędne obiektów służą tylko do oceny.
-- `scripts/train.py`: uruchamianie treningu ACT.
-- `configs/training.json`: domyślne parametry treningu.
-
-Zmiana samego tekstu `description` nie zmieni sterowania. Zmiana zadania nie aktualizuje wag wcześniej wytrenowanego modelu. Nie dopisuj nowej wersji zadania do starego datasetu.
-
-## Dane i model na Hugging Face
-
-Przykładowe artefakty autora są prywatne:
-
-- Dataset: [annkols/lite6-random-targets-200](https://huggingface.co/datasets/annkols/lite6-random-targets-200)
-- ACT: [annkols/act-lite6-random-targets](https://huggingface.co/annkols/act-lite6-random-targets)
-
-Logowanie, jeśli potrzebne:
+## Trening i ocena
 
 ```powershell
-uv run python -c "from huggingface_hub import login; login()"
+uv run python scripts/train.py --print-command
 ```
 
-### Nowe nagrania
-
-Najpierw jedna próba, bez wysyłki:
+To kontrola planu na zapisanym zbiorze, bez treningu. Właściwy trening przez `scripts/train.py --device cuda` wymaga dostępnego GPU i zapisanych danych. Skrypt nie publikuje modelu bez `--push` i `--model-repo`. Nowy model oceniamy dopiero po osobnym treningu i pobraniu wag:
 
 ```powershell
-uv run python scripts/record.py --repo-id TWOJ_LOGIN/lite6-test --episodes 1
+uv run python scripts/rollout.py --model models/act-lite6-medium-workspace --seed 200 --seconds 60
+uv run python scripts/evaluate.py --model models/act-lite6-medium-workspace --episodes 20 --start-seed 2000
 ```
 
-Potem właściwy zbiór, np. 200 pełnych udanych epizodów, z wysyłką prywatną:
+## Zachowany działający wariant
+
+Pierwszy model działa w mniejszym obszarze 4×3 cm. Nie należy przedstawiać go jako modelu dla całego nowego obszaru 10×12 cm.
 
 ```powershell
-uv run python scripts/record.py --repo-id TWOJ_LOGIN/lite6-nowe-zadanie --episodes 200 --push
+uv run python scripts/rollout.py --model models/act-lite6-single-cube --task-config configs/task-narrow-verified.json --seed 2000 --seconds 60
 ```
 
-Nieudane próby są odrzucane. Limit prób w jednym uruchomieniu wynosi trzykrotność żądanej liczby epizodów. Nie uruchamiaj jednocześnie kilku nagrywań w tym samym katalogu, bo scena jest generowana do wspólnych plików.
+Test rozszerzenia obszaru starego modelu wykorzystuje oddzielne `configs/task-medium-baseline.json` ze wszystkimi jego pierwotnymi kamerami, aby nie mieszać zmiany obszaru ze zmianą widoku.
 
-### Odtwarzanie zapisanych epizodów
+## Modyfikowanie zadania i historia
 
-```powershell
-uv run python scripts/watch_episode.py --episode 0
-```
-
-## Lokalny model ACT
-
-Po pobraniu modelu i Menagerie:
-
-```powershell
-uv run python scripts/rollout.py --seed 1000
-```
-
-Inny checkpoint lub konfiguracja wykonania:
-
-```powershell
-uv run python scripts/rollout.py --model models/MOJ_MODEL --seed 1001 --action-steps 100
-uv run python scripts/rollout.py --seed 1000 --headless
-```
-
-Program ładuje zapisane wagi oraz preprocessory i wymusza pracę offline. Nie pobiera ponownie wag ImageNet. Lokalnie korzysta z CPU. Wyniki zapisuje w `outputs/eval` i nie zastępuje niepowodzenia ruchem zaprogramowanego eksperta. Wagi wytrenowane z domyślną sceną należy oceniać z tą samą wersją sceny i kamer.
-
-Obserwacja: dwa obrazy i 7 liczb stanu. Akcja: 6 zadanych pozycji przegubów i sygnał siłowy chwytaka. Jednostki stanu ramienia to radiany, otwarcie chwytaka jest w zakresie 0..1. ACT przewiduje 100 akcji (2 s przy 50 Hz), a `--action-steps` steruje częstotliwością ponownej obserwacji.
-
-## Trening ACT
-
-Skrypt `scripts/train.py` uruchamia trening w bieżącym środowisku Python. Nie instaluje dodatkowego środowiska i domyślnie nie wysyła modelu do zewnętrznych usług. Obsługuje CPU lub CUDA, jeśli zainstalowana wersja PyTorch i sterownik udostępniają GPU.
-
-Ustawienia domyślne są w `configs/training.json`: ACT z ResNet-18, batch 16, learning rate 1e-5, AdamW, 30 000 kroków, checkpoint co 5000 kroków i 10% epizodów odłożonych do walidacji. 30 000 kroków to około 1.08 epoki obecnego zbioru, nie 30 000 epok.
+- `configs/task.json`: aktualna scena, położenia, kamery i nazwy artefaktów.
+- `configs/training.json`: aktualne parametry ACT.
+- `scripts/view_scene.py`: generowanie MJCF.
+- `scripts/demo.py`: ekspert do demonstracji.
+- `scripts/record.py`: zapis danych LeRobot.
+- `scripts/rollout.py`: lokalna polityka ACT; współrzędne obiektów służą wyłącznie ocenie.
+- `experiments/registry.json`: warianty, gałęzie, hipotezy i wyniki.

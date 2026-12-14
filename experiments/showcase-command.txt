@@ -1,0 +1,4 @@
+Zweryfikowany działający wariant: Lite6, jeden klocek, mały losowy obszar startowy, stała podkładka.
+Nie jest to wynik dla szerokiego obszaru.
+
+uv run python scripts/rollout.py --model models/act-lite6-single-cube --task-config configs/task-narrow-verified.json --seed 2000 --seconds 60

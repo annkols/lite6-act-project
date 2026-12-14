@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import runpy
 import sys
+from task_settings import RECORDING
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--episode', type=int, default=0)
-    parser.add_argument('--repo-id', default='annkols/lite6-random-targets-200')
+    parser.add_argument('--repo-id', default=RECORDING['dataset_repo'])
     parser.add_argument('--root', type=Path)
     args = parser.parse_args()
     root = args.root or ROOT/'outputs/datasets'/args.repo_id.split('/')[-1]

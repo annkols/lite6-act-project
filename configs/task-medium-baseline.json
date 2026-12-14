@@ -1,0 +1,114 @@
+{
+  "scene_version": "single-cube-medium-workspace-v1",
+  "description": "Pick up the red cube, place it on the fixed green target, release it and return the arm home.",
+  "objects": [
+    {
+      "name": "red",
+      "rgba": "0.9 0.12 0.1 1",
+      "target_rgba": "0.1 0.75 0.25 1"
+    }
+  ],
+  "cube_half_size": 0.006,
+  "cube_mass": 0.01,
+  "target_half_size": 0.02,
+  "starts": {
+    "mode": "random",
+    "x": [
+      0.2,
+      0.3
+    ],
+    "y": [
+      -0.16,
+      -0.04
+    ],
+    "min_distance": 0.04
+  },
+  "targets": {
+    "mode": "fixed",
+    "positions": [
+      [
+        0.26,
+        0.12
+      ]
+    ],
+    "min_distance": 0.06
+  },
+  "home": [
+    0.0,
+    0.0,
+    1.57,
+    0.0,
+    1.57,
+    0.0
+  ],
+  "motion": {
+    "grasp_z": 0.003,
+    "place_z": 0.003,
+    "lift_z": 0.14,
+    "return_clearance_z": 0.22
+  },
+  "success": {
+    "xy_tolerance": 0.014,
+    "z_tolerance": 0.003,
+    "lifted_z": 0.07,
+    "home_tolerance": 0.02
+  },
+  "recording": {
+    "episodes": 150,
+    "fps": 50,
+    "image_size": 256,
+    "dataset_repo": "annkols/lite6-medium-workspace-150",
+    "demonstration_mode": "standard"
+  },
+  "model_repo": "annkols/act-lite6-medium-workspace",
+  "cameras": [
+    {
+      "name": "front",
+      "pos": [
+        0.6,
+        -0.4,
+        0.35
+      ],
+      "xyaxes": [
+        0.7863,
+        0.6178,
+        0,
+        -0.3245,
+        0.413,
+        0.851
+      ],
+      "fovy": 40
+    },
+    {
+      "name": "top",
+      "pos": [
+        0.55,
+        0.45,
+        0.65
+      ],
+      "xyaxes": [
+        -0.838,
+        0.546,
+        0,
+        -0.423,
+        -0.649,
+        0.631
+      ],
+      "fovy": 40
+    },
+    {
+      "name": "close",
+      "pos": [
+        0.46,
+        -0.24,
+        0.26
+      ],
+      "look_at": [
+        0.255,
+        0.015,
+        0.035
+      ],
+      "fovy": 36
+    }
+  ]
+}

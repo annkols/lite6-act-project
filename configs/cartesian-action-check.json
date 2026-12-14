@@ -1,0 +1,30 @@
+{
+  "status": "controller_validation_only_no_trained_policy",
+  "source_dataset": "annkols/lite6-approach-correction-mix-512-150",
+  "action_features": [
+    "tip_x_m",
+    "tip_y_m",
+    "tip_z_m",
+    "gripper_force"
+  ],
+  "orientation": "fixed downward",
+  "bounds": {
+    "min_xyz": [
+      -0.4,
+      -0.4,
+      0.003
+    ],
+    "max_xyz": [
+      0.4,
+      0.4,
+      0.5
+    ],
+    "max_xy_radius_m": 0.45,
+    "gripper_force": [
+      -10,
+      10
+    ]
+  },
+  "controller": "Damped IK seeded from previous motor targets. No object coordinates used to choose actions. No scripted grasp or target-selection logic.",
+  "limitations": "Bounding tip coordinates does not guarantee whole-arm collision avoidance. Existing seven-output joint checkpoints are incompatible with four-output Cartesian actions. This validates replay only, not success of a learned Cartesian model."
+}

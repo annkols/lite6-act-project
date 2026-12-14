@@ -1,0 +1,15 @@
+{
+  "dataset_repo": "annkols/lite6-cartesian-mix-512-150",
+  "episodes": [
+    0
+  ],
+  "eval_split": 0.0,
+  "steps": 20000,
+  "batch_size": 8,
+  "chunk_size": 25,
+  "n_action_steps": 25,
+  "save_freq": 20000,
+  "seed": 1000,
+  "output_name": "act-lite6-cartesian-single-episode-check",
+  "purpose": "One existing seed-0 demonstration, Cartesian XYZ+force labels, fixed-down IK execution. Memorization diagnostic, not generalization."
+}

@@ -1,0 +1,606 @@
+{
+  "purpose": "Reproducible history of attempted improvements. Distinguish expert replay, reference-state error, and learned-policy success.",
+  "current_branch": "single-cube-medium-workspace",
+  "experiments": [
+    {
+      "id": "E01",
+      "historical_branch": "main",
+      "model_directory": "models/act-lite6-random-targets",
+      "change": "Three cubes, joint actions, two cameras",
+      "dataset": "annkols/lite6-random-targets-200",
+      "selected_training_episodes": null,
+      "configured_training_steps": 30000,
+      "chunk_size": 100,
+      "recorded_outcome": "Initial three-cube model; task failures reported in local tests.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-0-actions-10-1796202637884932200.json",
+          "seed": 0,
+          "action_steps": 10,
+          "success": false,
+          "lifted": {
+            "red": false,
+            "blue": false,
+            "yellow": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-0-actions-100-1796202568148981400.json",
+          "seed": 0,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false,
+            "blue": false,
+            "yellow": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-1000-actions-100-1796202529497313200.json",
+          "seed": 1000,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false,
+            "blue": false,
+            "yellow": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-1000-actions-100-1796202803090017200.json",
+          "seed": 1000,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false,
+            "blue": false,
+            "yellow": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-1000-actions-100-1796204868402036200.json",
+          "seed": 1000,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false,
+            "blue": false,
+            "yellow": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-1000-actions-100-1796208775793632800.json",
+          "seed": 1000,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false,
+            "blue": false,
+            "yellow": false
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E02",
+      "historical_branch": "single-cube-act",
+      "model_directory": "models/act-lite6-single-cube",
+      "change": "One cube, narrow 4x3cm start area, fixed target, three cameras",
+      "dataset": "annkols/lite6-single-cube-100",
+      "selected_training_episodes": null,
+      "configured_training_steps": 60000,
+      "chunk_size": 100,
+      "recorded_outcome": "User benchmark 20/20 for seeds 2000..2019 in narrow distribution; verified again locally on seed 2000. Wide-start evaluation 0/20 with original cameras.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-1000-actions-100-1796881974323573800.json",
+          "seed": 1000,
+          "action_steps": 100,
+          "success": true,
+          "lifted": {
+            "red": true
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-1500-actions-100-1796882110105158900.json",
+          "seed": 1500,
+          "action_steps": 100,
+          "success": true,
+          "lifted": {
+            "red": true
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-2000-actions-100-1797071121655518300.json",
+          "seed": 2000,
+          "action_steps": 100,
+          "success": true,
+          "lifted": {
+            "red": true
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E03",
+      "historical_branch": "single-cube-wide-workspace",
+      "model_directory": "models/act-lite6-single-cube-wide",
+      "change": "Wide start area, 150 demonstrations, 256x256",
+      "dataset": "annkols/lite6-single-cube-wide-150",
+      "selected_training_episodes": null,
+      "configured_training_steps": 80000,
+      "chunk_size": 100,
+      "recorded_outcome": "Failures on seed 200 and seed 0; action_steps20 did not fix seed 200.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-0-actions-100-1796922984210621700.json",
+          "seed": 0,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-100-1796922872628436700.json",
+          "seed": 200,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-100-1796922934185247000.json",
+          "seed": 200,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-20-1796922979551726400.json",
+          "seed": 200,
+          "action_steps": 20,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-2000-actions-100-1796922787813397800.json",
+          "seed": 2000,
+          "action_steps": 100,
+          "success": true,
+          "lifted": {
+            "red": true
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E04",
+      "historical_branch": "single-cube-wide-workspace",
+      "model_directory": "models/act-lite6-single-cube-wide-512",
+      "change": "New camera positions, 512x512 images, same start area",
+      "dataset": "annkols/lite6-single-cube-wide-512-150",
+      "selected_training_episodes": null,
+      "configured_training_steps": 80000,
+      "chunk_size": 100,
+      "recorded_outcome": "Seed 200 and seed 0 failed. Earlier checkpoint70000 also failed seed200.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-0-actions-100-1796944604546127500.json",
+          "seed": 0,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-100-1796944137693569000.json",
+          "seed": 200,
+          "action_steps": 100,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-20-1796944631192275000.json",
+          "seed": 200,
+          "action_steps": 20,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E05",
+      "historical_branch": "single-cube-wide-workspace",
+      "model_directory": "models/act-lite6-single-cube-wide-512-chunk25",
+      "change": "Shorten predicted action sequence from100 to25",
+      "dataset": "annkols/lite6-single-cube-wide-512-150",
+      "selected_training_episodes": null,
+      "configured_training_steps": 80000,
+      "chunk_size": 25,
+      "recorded_outcome": "Seed200 failed; approach visually improved. Grasp diagnosis reported around10mm XY error at first closing.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-25-1796997051917706900.json",
+          "seed": 200,
+          "action_steps": 25,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-25-1797008485536191200.json",
+          "seed": 200,
+          "action_steps": 25,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E06",
+      "historical_branch": "single-cube-approach-correction-mix",
+      "model_directory": "models/act-lite6-approach-correction-mix-512-chunk25",
+      "change": "75 standard plus75 pre-contact correction demonstrations",
+      "dataset": "annkols/lite6-approach-correction-mix-512-150",
+      "selected_training_episodes": null,
+      "configured_training_steps": 85000,
+      "chunk_size": 25,
+      "recorded_outcome": "User benchmark seeds2000..2019:0/20. Pre-contact corrections are not failed-grasp recovery demonstrations.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-20-actions-25-1797063976052580800.json",
+          "seed": 20,
+          "action_steps": 25,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        },
+        {
+          "path": "outputs\\eval\\act-seed-200-actions-25-1797063933630699200.json",
+          "seed": 200,
+          "action_steps": 25,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E07",
+      "historical_branch": "single-episode-learning-check",
+      "model_directory": "models/act-lite6-single-episode-check",
+      "change": "Learn only episode0, 5000 updates",
+      "dataset": "annkols/lite6-approach-correction-mix-512-150",
+      "selected_training_episodes": [
+        0
+      ],
+      "configured_training_steps": 5000,
+      "chunk_size": 25,
+      "recorded_outcome": "Seed0 failed; predicted controls still inaccurate on reference states.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-0-actions-25-1797077417680582400.json",
+          "seed": 0,
+          "action_steps": 25,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E08",
+      "historical_branch": "single-episode-learning-check",
+      "model_directory": "models/act-lite6-single-episode-step20000",
+      "change": "Resume same single-episode experiment to20000 updates",
+      "dataset": "annkols/lite6-approach-correction-mix-512-150",
+      "selected_training_episodes": [
+        0
+      ],
+      "configured_training_steps": 20000,
+      "chunk_size": 25,
+      "recorded_outcome": "Seed0 full task failed. Cube center briefly reached19.6mm; some joint targets placed tip below floor.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-0-actions-25-1797081460651523000.json",
+          "seed": 0,
+          "action_steps": 25,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E09",
+      "historical_branch": "cartesian-action-check",
+      "model_directory": "models/act-lite6-cartesian-single-episode-check",
+      "change": "Convert labels to XYZ+force; fixed-down IK with tip workspace bounds",
+      "dataset": "annkols/lite6-cartesian-mix-512-150",
+      "selected_training_episodes": [
+        0
+      ],
+      "configured_training_steps": 20000,
+      "chunk_size": 25,
+      "recorded_outcome": "Recorded expert action replay150/150 passed. Learned policy seed0 failed full task; cube center reached23.1mm then dropped. Grip command dropped from~10 to~0.8 before contact loss.",
+      "available_local_rollout_reports": [
+        {
+          "path": "outputs\\eval\\act-seed-0-actions-25-1797153655975404800.json",
+          "seed": 0,
+          "action_steps": 25,
+          "success": false,
+          "lifted": {
+            "red": false
+          }
+        }
+      ],
+      "warning": "Reports may repeat the same seed. Do not treat their count as an independent benchmark."
+    },
+    {
+      "id": "E10",
+      "branch": "cartesian-feedback5",
+      "change": "Same E09 weights; observe every5 executed actions rather than25. No gripper overrides or new training.",
+      "status": "completed",
+      "seed": 0,
+      "simulation_seconds": 30,
+      "report": "outputs\\diagnostics\\grasp-0-1797153911144789300\\report.json",
+      "maximum_cube_center_height_m": 0.006114417896412424,
+      "finally_placed": false,
+      "full_task_success": false
+    },
+    {
+      "id": "E11",
+      "branch": "cartesian-binary-gripper",
+      "change": "Memoryless binary sign decoding of gripper command: positive ->10, otherwise ->-5. Model still selects opening/closing; no object-based or phase-based hold logic. Same E09 weights; action_steps25.",
+      "seed": 0,
+      "status": "completed",
+      "training_required": false,
+      "report": "outputs\\eval\\act-seed-0-actions-25-1797154337248856100.json",
+      "full_task_success": false,
+      "lifted": {
+        "red": false
+      },
+      "finally_placed": {
+        "red": false
+      },
+      "home_error_rad": 1.4811109260771884
+    },
+    {
+      "id": "E12",
+      "branch": "single-cube-medium-workspace",
+      "hypothesis": "Reduce start distribution to 10x12cm, larger than successful4x3cm but smaller than failed wide domain. First evaluate the proven narrow model keeping its original cameras and joint action execution.",
+      "starts_x_m": [
+        0.2,
+        0.3
+      ],
+      "starts_y_m": [
+        -0.16,
+        -0.04
+      ],
+      "target_xy_m": [
+        0.26,
+        0.12
+      ],
+      "cameras": "Identical to verified narrow baseline, RGB256x256",
+      "learned_model": "models/act-lite6-single-cube",
+      "planned_evaluation_seeds": [
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009
+      ],
+      "status": "trained_and_evaluated",
+      "future_dataset_if_needed": "annkols/lite6-medium-workspace-150",
+      "note": "No new training or recording yet. Standard expert only; no mixed corrections or Cartesian actions.",
+      "baseline_evaluation": {
+        "successes": 1,
+        "trials": 10,
+        "errors": 0,
+        "report": "outputs/eval/batch-20261213-115936-1797159576154817100/summary.json",
+        "task_config": "configs/task-medium-baseline.json",
+        "note": "All original narrow-model cameras preserved in baseline evaluation."
+      },
+      "expert_check": {
+        "successes": 29,
+        "trials": 29,
+        "report": "outputs/checks/medium/physics.json"
+      },
+      "recording_camera_check": {
+        "grid_start_positions": 153,
+        "fully_hidden_points_each_camera": {
+          "front": 0,
+          "top": 0,
+          "close": 0
+        },
+        "report": "outputs/checks/cameras-256-1797159779274664600/report.json",
+        "scope": "HOME pose, not every possible pose during motion."
+      },
+      "recording_configuration": "configs/task-medium-recording.json",
+      "recording_camera_change": "Only close camera retargeted to cover expanded source area; front/top unchanged; this is not the camera setup used for old-model baseline.",
+      "recording_dataset": "annkols/lite6-medium-workspace-150",
+      "recording_mode": "150 standard expert demonstrations; no correction mix; seven-output joint actions; no binary grip decoding",
+      "planned_training": {
+        "steps": 80000,
+        "batch_size": 16,
+        "eval_split": 0.2,
+        "chunk_size": 100,
+        "n_action_steps": 100,
+        "output_name": "act-lite6-medium-workspace",
+        "status": "not_started"
+      },
+      "final_model_evaluation": {
+        "model": "C:\\Users\\Len\\Desktop\\INF_7_semestr\\AI_robotics\\_PROJEKT\\models\\act-lite6-medium-workspace",
+        "seeds": [
+          2000,
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2032,
+          2033,
+          2034,
+          2035,
+          2036,
+          2037,
+          2038,
+          2039,
+          2040,
+          2041,
+          2042,
+          2043,
+          2044,
+          2045,
+          2046,
+          2047,
+          2048,
+          2049
+        ],
+        "simulation_limit_seconds": 60,
+        "successes": 35,
+        "failures": 15,
+        "success_rate_percent": 70.0,
+        "technical_errors": 0,
+        "unseen_collection_seeds": true,
+        "stage_counts": {
+          "full_success": 35,
+          "never_lifted": 4,
+          "lifted_not_finally_placed": 11,
+          "placed_without_full_success": 0
+        },
+        "successful_seeds": [
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2008,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2018,
+          2020,
+          2022,
+          2024,
+          2025,
+          2028,
+          2029,
+          2030,
+          2031,
+          2032,
+          2034,
+          2036,
+          2037,
+          2038,
+          2040,
+          2041,
+          2042,
+          2043,
+          2044,
+          2045,
+          2046,
+          2047,
+          2048
+        ],
+        "failed_seeds": [
+          2000,
+          2007,
+          2009,
+          2010,
+          2011,
+          2017,
+          2019,
+          2021,
+          2023,
+          2026,
+          2027,
+          2033,
+          2035,
+          2039,
+          2049
+        ],
+        "criteria": "Cube lifted and finally on target; arm within 0.03 rad of HOME, all held for 1 simulation second.",
+        "scope": "50 predefined distinct seeds2000..2049 within10x12cm workspace, fixed target, original trained model and recorded camera configuration. Descriptive sample estimate, not guaranteed success for every position.",
+        "raw_summary": "outputs\\eval\\batch-20261213-174411-1797180251597413200\\summary.json"
+      }
+    }
+  ],
+  "reference_reports": [
+    "outputs/diagnostics/action-replay-1797064360772667700/report.json",
+    "outputs/diagnostics/input-pipeline-1797064484179115600/report.json",
+    "outputs/diagnostics/cartesian-replay-1797082117463130600/report.json",
+    "outputs/diagnostics/grasp-0-1797153832881626900/report.json",
+    "outputs/diagnostics/cartesian-latent-check-1797154211685066600.json"
+  ],
+  "current_status": {
+    "working_demonstration": "E02: narrow randomized start region, fixed target",
+    "wide_workspace_status": "Not solved. No successful full task on the latest single-episode Cartesian tests.",
+    "latest_local_attempts": {
+      "E10_feedback5": "failed",
+      "E11_binary_gripper": "failed"
+    },
+    "pending_decision": "Choose further scope using actual submission deadline; do not claim expert replay as model success.",
+    "medium_workspace": "Model evaluated: 35/50 complete task successes (70.0%) on unseen collection seeds2000..2049."
+  }
+}

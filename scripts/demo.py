@@ -1,4 +1,4 @@
-"""Scripted three-cube demonstrator. No learning or dataset recording yet."""
+"""Scripted single-cube demonstrator; no learned policy is used here."""
 import argparse
 import time
 from contextlib import nullcontext
@@ -6,14 +6,14 @@ import numpy as np
 import mujoco
 import mujoco.viewer
 from view_scene import build_scene
-from task_settings import SETTINGS, COLORS
+from task_settings import SETTINGS, COLORS, FPS
 
 HOME = np.asarray(SETTINGS["home"], dtype=float)
 DOWN = np.diag([1., -1., -1.])
 
 
 class Demonstrator:
-    def __init__(self, seed=0, viewer=None):
+    def __init__(self, seed=0, viewer=None, approach_offset=None):
         self.model = mujoco.MjModel.from_xml_path(str(build_scene(seed)))
         self.data = mujoco.MjData(self.model)
         self.ik_data = mujoco.MjData(self.model)
@@ -28,9 +28,13 @@ class Demonstrator:
         self.data.qpos[self.model.joint("gripper_right_finger").qposadr[0]] = 0.008
         self.data.ctrl[self.gripper] = -5
         mujoco.mj_forward(self.model, self.data)
+        self.approach_offset = None if approach_offset is None else np.asarray(approach_offset, dtype=float)
+        if self.approach_offset is not None and (self.approach_offset.shape != (2,) or not np.isfinite(self.approach_offset).all() or np.linalg.norm(self.approach_offset) > .008001):
+            raise ValueError("Approach offset must be a finite XY vector with length at most 8 mm")
         self.viewer = viewer
-        self.steps_per_tick = 10
-        self.dt = self.model.opt.timestep * self.steps_per_tick
+        self.steps_per_tick = round(1./FPS/self.model.opt.timestep)
+        self.model.opt.timestep = 1./FPS/self.steps_per_tick
+        self.dt = 1./FPS
         self.tick_callback = None
 
     def ik(self, xyz, initial=None):
@@ -105,8 +109,18 @@ class Demonstrator:
             target = self.model.geom(f"target_{name}").pos.copy()
             print(f"{name}: approach", flush=True)
             self.grip(False)
-            self.move([cube[0], cube[1], SETTINGS["motion"]["lift_z"]], 2.)
-            self.move([cube[0], cube[1], SETTINGS["motion"]["grasp_z"]], 1.4)
+            if self.approach_offset is None:
+                self.move([cube[0], cube[1], SETTINGS["motion"]["lift_z"]], 2.)
+                self.move([cube[0], cube[1], SETTINGS["motion"]["grasp_z"]], 1.4)
+            else:
+                # Explicit expert-only correction, before contact and closing.
+                # This does not claim recovery from a failed physical grasp.
+                offset = self.approach_offset
+                self.move([cube[0]+offset[0], cube[1]+offset[1], SETTINGS["motion"]["lift_z"]], 2.)
+                self.move([cube[0]+offset[0], cube[1]+offset[1], .04], 1.)
+                current_cube = self.data.body(f"cube_{name}").xpos.copy()
+                self.move([current_cube[0], current_cube[1], .04], .8)
+                self.move([current_cube[0], current_cube[1], SETTINGS["motion"]["grasp_z"]], 1.)
             self.grip(True)
             self.move([cube[0], cube[1], SETTINGS["motion"]["lift_z"]], 1.5)
             lifted = self.data.body(f"cube_{name}").xpos[2] > SETTINGS["success"]["lifted_z"]
@@ -144,8 +158,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--headless", action="store_true", help="Test physics without a window")
+    parser.add_argument("--approach-offset-mm", type=float, nargs=2, metavar=("DX", "DY"), help="Expert-only pre-grasp correction; XY offset length at most 8 mm")
     args = parser.parse_args()
-    expert = Demonstrator(args.seed)
+    offset = None if args.approach_offset_mm is None else np.asarray(args.approach_offset_mm)/1000
+    if offset is not None and (not np.isfinite(offset).all() or np.linalg.norm(offset) > .008001):
+        parser.error("Offset must be finite and at most 8 mm long")
+    expert = Demonstrator(args.seed, approach_offset=offset)
     context = nullcontext(None) if args.headless else mujoco.viewer.launch_passive(expert.model, expert.data, show_left_ui=False, show_right_ui=False)
     with context as viewer:
         expert.viewer = viewer

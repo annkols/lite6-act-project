@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 from huggingface_hub import snapshot_download
+from task_settings import SETTINGS, RECORDING
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,7 +14,7 @@ def main():
     p.add_argument("--revision", help="Optional commit or revision to reproduce")
     p.add_argument("--dest", type=Path)
     args = p.parse_args()
-    defaults = {"model": "annkols/act-lite6-random-targets", "dataset": "annkols/lite6-random-targets-200"}
+    defaults = {"model": SETTINGS["model_repo"], "dataset": RECORDING["dataset_repo"]}
     repo = args.repo_id or defaults[args.kind]
     folder = "models" if args.kind == "model" else "outputs/datasets"
     dest = args.dest or ROOT / folder / repo.split("/")[-1]
