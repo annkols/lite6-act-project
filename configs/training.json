@@ -1,6 +1,6 @@
 {
   "policy_type": "act",
-  "steps": 99000,
+  "steps": 87000,
   "batch_size": 16,
   "save_freq": 10000,
   "seed": 1000,

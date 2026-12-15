@@ -28,7 +28,10 @@ def main():
     p.add_argument('--seed', type=int, default=1000, help='Use a new layout, outside the initial training seed range')
     p.add_argument('--seconds', type=float, default=60.)
     p.add_argument('--headless', action='store_true')
-    p.add_argument('--action-steps', type=int, default=100, help='Execute this many predicted actions before observing again (1..100)')
+    p.add_argument('--action-steps', type=int, default=50, help='Execute this many predicted actions before observing again (1..100)')
+    p.add_argument('--binary-gripper', action='store_true', default=True,
+                   help='Snap gripper command to fully closed/open (reduces slip from weak close forces)')
+    p.add_argument('--no-binary-gripper', action='store_false', dest='binary_gripper')
     args = p.parse_args()
     if args.seconds <= 0 or not 1 <= args.action_steps <= 100:
         p.error('seconds must be positive and action-steps must be in 1..100')
@@ -102,6 +105,9 @@ def main():
                 action = post(policy.select_action(batch)).squeeze(0).cpu().numpy()
                 if action.shape != (7,) or not np.isfinite(action).all():
                     raise RuntimeError(f'Invalid model action: {action}')
+                if args.binary_gripper:
+                    # Expert demos use ± extremes; weak intermediate close forces cause slip.
+                    action[6] = 10.0 if action[6] >= 0.0 else -5.0
                 data.ctrl[:] = np.clip(action,limits[:,0],limits[:,1])
                 for _ in range(steps_per_tick):
                     mujoco.mj_step(model,data)

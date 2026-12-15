@@ -1,5 +1,5 @@
 {
-  "scene_version": "three-cube-v1",
+  "scene_version": "three-cube-v2-grip",
   "description": "Place the red, blue, then green cubes on their matching colored target patches.",
   "objects": [
     {
@@ -16,7 +16,9 @@
     }
   ],
   "cube_half_size": 0.006,
-  "cube_mass": 0.01,
+  "cube_mass": 0.006,
+  "cube_friction": "1.5 0.05 0.001",
+  "finger_friction": "1.5 0.05 0.001",
   "target_half_size": 0.02,
   "starts": {
     "x": [

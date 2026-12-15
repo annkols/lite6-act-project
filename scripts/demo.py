@@ -95,8 +95,9 @@ class Demonstrator:
         self.hold(0.35)
 
     def grip(self, closed):
+        # Longer close settle so contact friction engages before the lift.
         self.data.ctrl[self.gripper] = 10 if closed else -5
-        self.hold(0.7)
+        self.hold(1.1 if closed else 0.7)
 
     def run(self):
         self.hold(0.5)
@@ -109,15 +110,16 @@ class Demonstrator:
             print(f"{name}: approach", flush=True)
             self.grip(False)
             self.move([cube[0], cube[1], SETTINGS["motion"]["lift_z"]], 2.)
-            self.move([cube[0], cube[1], SETTINGS["motion"]["grasp_z"]], 1.4)
+            self.move([cube[0], cube[1], SETTINGS["motion"]["grasp_z"]], 1.6)
             self.grip(True)
-            self.move([cube[0], cube[1], SETTINGS["motion"]["lift_z"]], 1.5)
+            # Slow lift/carry while gripper stays closed (move() only updates arm joints).
+            self.move([cube[0], cube[1], SETTINGS["motion"]["lift_z"]], 2.2)
             lifted = self.data.body(f"cube_{name}").xpos[2] > SETTINGS["success"]["lifted_z"]
             print(f"{name}: lifted={lifted}", flush=True)
             if not lifted:
                 raise RuntimeError(f"Grasp failed: {name}. No demonstration saved.")
-            self.move([target[0], target[1], SETTINGS["motion"]["lift_z"]], 2.)
-            self.move([target[0], target[1], SETTINGS["motion"]["place_z"]], 1.4)
+            self.move([target[0], target[1], SETTINGS["motion"]["lift_z"]], 2.5)
+            self.move([target[0], target[1], SETTINGS["motion"]["place_z"]], 1.6)
             self.grip(False)
             self.move([target[0], target[1], SETTINGS["motion"]["lift_z"]], 1.2)
             self.hold(0.4)

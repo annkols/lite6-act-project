@@ -81,6 +81,12 @@ def build_scene(seed=0):
     # The upstream home key contains only robot coordinates; each free cube adds 7.
     for keyframes in robot.getroot().findall("keyframe"):
         robot.getroot().remove(keyframes)
+    # Stronger finger friction reduces slip during scripted and learned grasps.
+    finger_friction = SETTINGS.get("finger_friction", "1.5 0.05 0.001")
+    for geom_name in ("gripper_left_finger", "gripper_right_finger"):
+        geom = robot.getroot().find(f".//geom[@name='{geom_name}']")
+        if geom is not None:
+            geom.set("friction", finger_friction)
     robot.write(SCENES / "robot.xml", encoding="utf-8")
     colors = [(obj["name"], obj["rgba"]) for obj in SETTINGS["objects"]]
     n_objects = len(colors)
@@ -120,7 +126,16 @@ def build_scene(seed=0):
         x, y = starts[i]
         body = ET.SubElement(world, "body", name=f"cube_{name}", pos=f"{x} {y} {half}")
         ET.SubElement(body, "freejoint", name=f"cube_{name}_joint")
-        ET.SubElement(body, "geom", name=f"cube_{name}", type="box", size=f"{half} {half} {half}", mass=str(SETTINGS["cube_mass"]), rgba=color, friction="1 0.01 0.001")
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"cube_{name}",
+            type="box",
+            size=f"{half} {half} {half}",
+            mass=str(SETTINGS["cube_mass"]),
+            rgba=color,
+            friction=str(SETTINGS.get("cube_friction", "1.5 0.05 0.001")),
+        )
         # Purely visual patches: they do not affect cube contact with the floor.
         ET.SubElement(world, "geom", name=f"target_{name}", type="box", pos=f"{targets[i][0]} {targets[i][1]} 0.0005", size=f"{SETTINGS['target_half_size']} {SETTINGS['target_half_size']} 0.0005", rgba=color, contype="0", conaffinity="0")
     path = SCENES / "scene.xml"
